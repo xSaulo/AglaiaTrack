@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { MovimientoVista, TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
+import { config } from '../config'
 import { dinero } from '../lib/formato'
 import FilaMovimiento from './FilaMovimiento.vue'
 
@@ -13,7 +14,15 @@ const tipo = ref<'todos' | TipoMovimiento>('todos')
 const desde = ref('')
 const hasta = ref('')
 
-const tipos: ('todos' | TipoMovimiento)[] = ['todos', 'venta', 'inversion_tarjeta', 'inversion_efectivo', 'pago_tarjeta', 'pendiente', 'ajuste']
+const tipos: ('todos' | TipoMovimiento)[] = [
+  'todos',
+  'venta',
+  'inversion_tarjeta',
+  'inversion_efectivo',
+  'pago_tarjeta',
+  'pendiente',
+  ...(config.mostrarAjustesCuenta ? (['ajuste'] as const) : []),
+]
 
 function normal(t: string): string {
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -104,7 +113,7 @@ onBeforeUnmount(() => {
           <div><dt>En efectivo</dt><dd class="num c-efectivo">{{ dinero(totales.inversion_efectivo) }}</dd></div>
           <div><dt>Pagos tarjeta</dt><dd class="num c-pago">{{ dinero(totales.pago_tarjeta) }}</dd></div>
           <div><dt>Pendientes</dt><dd class="num c-pendiente">{{ dinero(totales.pendiente) }}</dd></div>
-          <div><dt>Ajustes</dt><dd class="num">{{ dinero(totales.ajuste) }}</dd></div>
+          <div v-if="config.mostrarAjustesCuenta"><dt>Ajustes</dt><dd class="num">{{ dinero(totales.ajuste) }}</dd></div>
           <div><dt>Ventas − efectivo − pagos</dt><dd class="num">{{ dinero(totales.venta - totales.inversion_efectivo - totales.pago_tarjeta) }}</dd></div>
         </dl>
       </div>

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import type { MovimientoVista, TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
+import { config } from '../config'
 import { dinero } from '../lib/formato'
 import { fechaLarga, hoy, parseFecha, sumarDias } from '../lib/fechas'
 import FilaMovimiento from './FilaMovimiento.vue'
@@ -20,7 +21,7 @@ const opciones: { valor: Filtro; texto: string }[] = [
   { valor: 'inversion_efectivo', texto: infoTipos.inversion_efectivo.corta },
   { valor: 'pago_tarjeta', texto: infoTipos.pago_tarjeta.corta },
   { valor: 'pendiente', texto: infoTipos.pendiente.corta },
-  { valor: 'ajuste', texto: infoTipos.ajuste.corta },
+  ...(config.mostrarAjustesCuenta ? [{ valor: 'ajuste' as const, texto: infoTipos.ajuste.corta }] : []),
 ]
 
 function aTexto(d: Date): string {

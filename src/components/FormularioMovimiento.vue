@@ -4,13 +4,14 @@ import { esLocal, type MovimientoVista, type TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
 import { agregar, conectado, editar, eliminar as eliminarMov } from '../lib/almacen'
 import { hoyTexto } from '../lib/fechas-hoy'
+import { config } from '../config'
 
 const props = defineProps<{ editando?: MovimientoVista | null }>()
 const emit = defineEmits<{ guardado: [mensaje: string] }>()
 const esEdicion = computed(() => !!props.editando)
 const enTelefono = computed(() => (props.editando ? esLocal(props.editando) : !conectado.value))
 
-const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
+const todosLosTipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'venta', ayuda: 'Lo que te pagó un cliente' },
   { valor: 'inversion_tarjeta', ayuda: 'Compra pagada con la tarjeta' },
   { valor: 'inversion_efectivo', ayuda: 'Compra pagada con efectivo de las ventas' },
@@ -18,6 +19,11 @@ const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'pendiente', ayuda: 'Lo que un cliente te debe todavía; no suma a ventas hasta que paga' },
   { valor: 'ajuste', ayuda: 'Cuadra el efectivo en cuenta con el banco; usa negativo para restar' },
 ]
+
+// "Ajuste de saldo" está oculto (config.mostrarAjustesCuenta); solo aparece al editar un ajuste que ya exista.
+const tipos = computed(() =>
+  todosLosTipos.filter((t) => t.valor !== 'ajuste' || config.mostrarAjustesCuenta || props.editando?.tipo === 'ajuste'),
+)
 
 const tipo = ref<TipoMovimiento>(props.editando?.tipo ?? 'venta')
 const monto = ref<number | null>(props.editando?.monto ?? null)
