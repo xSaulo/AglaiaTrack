@@ -13,7 +13,9 @@ Control de ingresos, inversiones y ganancias de **AGLAIA**. Solo frontend, sin b
 
 ### Desde el formulario del sitio
 
-El botón **Registrar** abre el formulario. Guarda en el navegador de ese teléfono (localStorage), no en el repo. Esos movimientos se ven marcados como "Solo en este teléfono" y se suman a los totales de ese teléfono. Con "Copiar para enviar" se copian en JSON; se pegan en el chat, se agregan a `movimientos.json` (con su `id`) y se hace push. Cuando el sitio ya los tiene, el teléfono los reconoce (misma fecha, tipo, monto y descripción), deja de contarlos dos veces y ofrece quitarlos.
+El botón **Registrar** abre el formulario. Guarda en el navegador de ese teléfono (localStorage), no en el repo. Esos movimientos se ven marcados como "Solo en este teléfono" y se suman a los totales de ese teléfono. Los del teléfono se pueden **editar** o **eliminar** desde la lista (botón Editar). Con "Copiar para enviar" se copian en JSON; se pegan en el chat, se agregan a `movimientos.json` (con su `id`) y se hace push. Cuando el sitio ya los tiene, el teléfono los reconoce (misma fecha, tipo, monto y descripción), deja de contarlos dos veces y ofrece quitarlos.
+
+Los movimientos que ya están en `movimientos.json` no se editan desde el sitio: el botón "Corregir" indica que se pida el cambio por el chat, y se corrige en el JSON.
 
 ### Formato
 

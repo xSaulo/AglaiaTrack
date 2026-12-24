@@ -31,6 +31,11 @@ export function agregarLocal(mov: Omit<Movimiento, 'id'>): boolean {
   return guardar(locales.value)
 }
 
+export function editarLocal(id: string, cambios: Omit<Movimiento, 'id'>): boolean {
+  locales.value = locales.value.map((m) => (m.id === id ? { ...cambios, id } : m))
+  return guardar(locales.value)
+}
+
 export function borrarLocal(id: string) {
   locales.value = locales.value.filter((m) => m.id !== id)
   guardar(locales.value)

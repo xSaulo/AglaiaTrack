@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { TipoMovimiento } from '../types'
+import type { Movimiento, TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
-import { agregarLocal } from '../lib/locales'
+import { agregarLocal, borrarLocal, editarLocal } from '../lib/locales'
 import { hoyTexto } from '../lib/fechas-hoy'
 import { dinero } from '../lib/formato'
 
+const props = defineProps<{ editando?: Movimiento | null }>()
 const emit = defineEmits<{ guardado: [mensaje: string] }>()
+const esEdicion = computed(() => !!props.editando)
 
 const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'venta', ayuda: 'Lo que te pagó un cliente' },
@@ -15,10 +17,11 @@ const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'pago_tarjeta', ayuda: 'Pagaste la tarjeta con las ganancias' },
 ]
 
-const tipo = ref<TipoMovimiento>('venta')
-const monto = ref<number | null>(null)
-const fecha = ref(hoyTexto())
-const descripcion = ref('')
+const tipo = ref<TipoMovimiento>(props.editando?.tipo ?? 'venta')
+const monto = ref<number | null>(props.editando?.monto ?? null)
+const fecha = ref(props.editando?.fecha ?? hoyTexto())
+const descripcion = ref(props.editando?.descripcion ?? '')
+const confirmandoBorrar = ref(false)
 const mensaje = ref('')
 const error = ref('')
 
@@ -49,25 +52,35 @@ function enviar() {
     error.value = 'Escribe una descripción.'
     return
   }
-  const guardado = agregarLocal({
+  const datos = {
     fecha: fecha.value,
     tipo: tipo.value,
     monto: valor,
     descripcion: descripcion.value.trim(),
-  })
+  }
+  const guardado = props.editando ? editarLocal(props.editando.id, datos) : agregarLocal(datos)
+  const accion = props.editando ? 'Cambios guardados' : 'Guardado en este teléfono'
   mensaje.value = guardado
-    ? `Guardado en este teléfono: ${infoTipos[tipo.value].etiqueta}, ${dinero(valor)}.`
-    : 'Se agregó, pero este navegador no deja guardarlo: se perderá al cerrar la página.'
+    ? `${accion}: ${infoTipos[tipo.value].etiqueta}, ${dinero(valor)}.`
+    : 'Se aplicó, pero este navegador no deja guardarlo: se perderá al cerrar la página.'
   monto.value = null
   descripcion.value = ''
   emit('guardado', mensaje.value)
+}
+
+function eliminar() {
+  if (!props.editando) return
+  borrarLocal(props.editando.id)
+  emit('guardado', `Movimiento eliminado: ${props.editando.descripcion}.`)
 }
 </script>
 
 <template>
   <section class="formulario">
-    <h2>Registrar movimiento</h2>
-    <p class="ayuda">Se guarda solo en este teléfono hasta que me lo pases por el chat.</p>
+    <h2>{{ esEdicion ? 'Editar movimiento' : 'Registrar movimiento' }}</h2>
+    <p class="ayuda">
+      {{ esEdicion ? 'Corrige lo que necesites. Sigue guardado solo en este teléfono.' : 'Se guarda solo en este teléfono hasta que me lo pases por el chat.' }}
+    </p>
 
     <form @submit.prevent="enviar">
       <fieldset class="tipos">
@@ -98,7 +111,20 @@ function enviar() {
       <p v-if="error" class="aviso aviso--error">{{ error }}</p>
       <p v-if="mensaje" class="aviso">{{ mensaje }}</p>
 
-      <button type="submit" class="boton">Guardar movimiento</button>
+      <button type="submit" class="boton">{{ esEdicion ? 'Guardar cambios' : 'Guardar movimiento' }}</button>
+
+      <div v-if="esEdicion" class="borrar">
+        <button v-if="!confirmandoBorrar" type="button" class="borrar__enlace" @click="confirmandoBorrar = true">
+          Eliminar este movimiento
+        </button>
+        <div v-else class="borrar__confirmar">
+          <p>¿Eliminar este movimiento del teléfono?</p>
+          <div class="borrar__acciones">
+            <button type="button" class="borrar__si" @click="eliminar">Sí, eliminar</button>
+            <button type="button" class="borrar__no" @click="confirmandoBorrar = false">Cancelar</button>
+          </div>
+        </div>
+      </div>
     </form>
   </section>
 </template>
@@ -240,5 +266,55 @@ legend {
 
 .aviso--error {
   color: var(--color-negativo);
+}
+.borrar {
+  text-align: center;
+}
+
+.borrar__enlace {
+  border: none;
+  background: none;
+  color: var(--color-negativo);
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 44px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.borrar__confirmar {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: var(--tipo-pago-fondo);
+  font-size: 0.88rem;
+}
+
+.borrar__acciones {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.borrar__si,
+.borrar__no {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.borrar__si {
+  border: none;
+  background: var(--color-negativo);
+  color: #fff;
+}
+
+.borrar__no {
+  border: 1px solid var(--color-borde);
+  background: var(--color-superficie);
 }
 </style>

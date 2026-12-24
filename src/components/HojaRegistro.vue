@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
+import type { Movimiento } from '../types'
 import FormularioMovimiento from './FormularioMovimiento.vue'
 
-const emit = defineEmits<{ guardado: [mensaje: string] }>()
-const abierta = ref(false)
+const props = defineProps<{ abierta: boolean; editando: Movimiento | null }>()
+const emit = defineEmits<{ guardado: [mensaje: string]; abrir: []; cerrar: [] }>()
 
 function cerrar() {
-  abierta.value = false
+  emit('cerrar')
 }
 
 function alGuardar(mensaje: string) {
-  abierta.value = false
+  emit('cerrar')
   emit('guardado', mensaje)
 }
 
@@ -18,7 +19,7 @@ function tecla(e: KeyboardEvent) {
   if (e.key === 'Escape') cerrar()
 }
 
-watch(abierta, (v) => {
+watch(() => props.abierta, (v) => {
   document.body.style.overflow = v ? 'hidden' : ''
   if (v) addEventListener('keydown', tecla)
   else removeEventListener('keydown', tecla)
@@ -28,17 +29,17 @@ onBeforeUnmount(() => removeEventListener('keydown', tecla))
 </script>
 
 <template>
-  <button type="button" class="fab" aria-label="Registrar movimiento" @click="abierta = true">
+  <button type="button" class="fab" aria-label="Registrar movimiento" @click="emit('abrir')">
     <span class="fab__mas" aria-hidden="true">+</span>
     <span>Registrar</span>
   </button>
 
   <Transition name="hoja">
     <div v-if="abierta" class="fondo" @click.self="cerrar">
-      <div class="hoja" role="dialog" aria-modal="true" aria-label="Registrar movimiento">
+      <div class="hoja" role="dialog" aria-modal="true" :aria-label="editando ? 'Editar movimiento' : 'Registrar movimiento'">
         <span class="hoja__asa" aria-hidden="true"></span>
         <button type="button" class="hoja__cerrar" aria-label="Cerrar" @click="cerrar">✕</button>
-        <FormularioMovimiento @guardado="alGuardar" />
+        <FormularioMovimiento :key="editando?.id ?? 'nuevo'" :editando="editando" @guardado="alGuardar" />
       </div>
     </div>
   </Transition>

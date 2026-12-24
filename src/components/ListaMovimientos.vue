@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { esLocal, type MovimientoVista, type TipoMovimiento } from '../types'
-import { borrarLocal } from '../lib/locales'
 import { infoTipos } from '../lib/tipos'
 import { dinero } from '../lib/formato'
 import { fechaLarga, hoy, parseFecha, sumarDias } from '../lib/fechas'
 import IconoTipo from './IconoTipo.vue'
 
 const props = defineProps<{ movimientos: MovimientoVista[] }>()
+const emit = defineEmits<{ editar: [m: MovimientoVista] }>()
 
 type Filtro = 'todos' | TipoMovimiento
 const filtro = ref<Filtro>('todos')
 const diaElegido = ref<string | null>(null)
-const confirmar = ref<string | null>(null)
+// Movimiento del sitio cuyo aviso de "pídemelo por el chat" está abierto.
+const ayudaAbierta = ref<string | null>(null)
 
 const opciones: { valor: Filtro; texto: string }[] = [
   { valor: 'todos', texto: 'Todos' },
@@ -142,16 +143,27 @@ const grupos = computed(() => {
             <p class="mov__meta">{{ infoTipos[m.tipo].etiqueta }}</p>
             <p v-if="esLocal(m)" class="mov__local">
               <span class="insignia">Solo en este teléfono</span>
-              <template v-if="confirmar === m.id">
-                <button type="button" class="mini mini--peligro" @click="borrarLocal(m.id)">Borrar</button>
-                <button type="button" class="mini" @click="confirmar = null">Cancelar</button>
-              </template>
-              <button v-else type="button" class="mini" @click="confirmar = m.id">Quitar</button>
+              <button type="button" class="mini mini--editar" @click="emit('editar', m)">Editar</button>
+            </p>
+            <p v-else-if="ayudaAbierta === m.id" class="mov__ayuda">
+              Este ya está guardado en el sitio. Para corregirlo o borrarlo, pídemelo por el chat.
             </p>
           </div>
-          <p class="mov__monto num" :class="`mov__monto--${infoTipos[m.tipo].clase}`">
-            {{ infoTipos[m.tipo].signo }}{{ dinero(m.monto) }}
-          </p>
+          <div class="mov__lado">
+            <p class="mov__monto num" :class="`mov__monto--${infoTipos[m.tipo].clase}`">
+              {{ infoTipos[m.tipo].signo }}{{ dinero(m.monto) }}
+            </p>
+            <button
+              v-if="!esLocal(m)"
+              type="button"
+              class="corregir"
+              :aria-expanded="ayudaAbierta === m.id"
+              :aria-label="`Corregir ${m.descripcion}`"
+              @click="ayudaAbierta = ayudaAbierta === m.id ? null : m.id"
+            >
+              Corregir
+            </button>
+          </div>
         </li>
       </ul>
     </div>
@@ -363,10 +375,37 @@ ul {
   cursor: pointer;
 }
 
-.mini--peligro {
-  background: var(--color-negativo);
-  border-color: var(--color-negativo);
-  color: #fff;
+.mini--editar {
+  background: var(--aglaia-ciruela);
+  border-color: var(--aglaia-ciruela);
+  color: var(--aglaia-crema);
+  padding: 0 0.9rem;
+}
+
+.mov__ayuda {
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--color-texto-suave);
+  background: var(--color-superficie);
+  border-radius: 10px;
+  padding: 0.4rem 0.55rem;
+}
+
+.mov__lado {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+}
+
+.corregir {
+  border: none;
+  background: none;
+  padding: 0.2rem 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .mov__monto {

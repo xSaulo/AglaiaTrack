@@ -7,7 +7,7 @@ import PendientesTelefono from './components/PendientesTelefono.vue'
 import ListaMovimientos from './components/ListaMovimientos.vue'
 import HojaRegistro from './components/HojaRegistro.vue'
 import datos from './data/movimientos.json'
-import type { DatosMovimientos, MovimientoLocal, MovimientoVista } from './types'
+import type { DatosMovimientos, Movimiento, MovimientoLocal, MovimientoVista } from './types'
 import { calcularTotales, ordenar } from './lib/calculos'
 import { calcularCiclo } from './lib/tarjeta'
 import { hoy } from './lib/fechas'
@@ -29,6 +29,21 @@ const totales = computed(() => calcularTotales(todos.value))
 const ciclo = computed(() => calcularCiclo(todos.value, hoy(), config.tarjeta.diaCorte, config.tarjeta.diaPago))
 const demo = import.meta.env.VITE_DEMO === '1'
 
+// Hoja del formulario: nueva o editando un movimiento del teléfono.
+const hojaAbierta = ref(false)
+const editando = ref<Movimiento | null>(null)
+
+function abrirNuevo() {
+  editando.value = null
+  hojaAbierta.value = true
+}
+
+function abrirEdicion(m: Movimiento) {
+  const { id, fecha, tipo, monto, descripcion } = m
+  editando.value = { id, fecha, tipo, monto, descripcion }
+  hojaAbierta.value = true
+}
+
 const aviso = ref('')
 let temporizador: ReturnType<typeof setTimeout> | undefined
 function mostrarAviso(texto: string) {
@@ -44,10 +59,16 @@ function mostrarAviso(texto: string) {
     <TarjetaWink :totales="totales" :ciclo="ciclo" />
     <PendientesTelefono :locales="delTelefono" />
     <DonaVentas :totales="totales" />
-    <ListaMovimientos :movimientos="todos" />
+    <ListaMovimientos :movimientos="todos" @editar="abrirEdicion" />
     <p class="pie">AGLAIA · los totales se acumulan desde el primer movimiento</p>
   </main>
-  <HojaRegistro @guardado="mostrarAviso" />
+  <HojaRegistro
+    :abierta="hojaAbierta"
+    :editando="editando"
+    @abrir="abrirNuevo"
+    @cerrar="hojaAbierta = false"
+    @guardado="mostrarAviso"
+  />
   <Transition name="aviso">
     <p v-if="aviso" class="aviso" role="status">{{ aviso }}</p>
   </Transition>
