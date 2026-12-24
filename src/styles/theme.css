@@ -1,0 +1,23 @@
+/*
+  Paleta de AGLAIA.
+  Valores provisionales hasta tener el logo oficial: al recibirlo,
+  se cambian solo estas variables y todo el sitio toma los colores.
+*/
+:root {
+  --color-primario: #8e3b46;     /* vino */
+  --color-primario-suave: #b5646e;
+  --color-acento: #d8b26e;       /* dorado */
+  --color-fondo: #f8eeea;        /* nude claro */
+  --color-superficie: #ffffff;
+  --color-borde: #ead7d1;
+  --color-texto: #3b2a2e;
+  --color-texto-suave: #7a6468;
+  --color-positivo: #3f7d5a;
+  --color-negativo: #b23a48;
+
+  --fuente-titulos: 'Cormorant Garamond', Georgia, serif;
+  --fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radio: 14px;
+  --sombra: 0 6px 24px rgba(142, 59, 70, 0.08);
+}
