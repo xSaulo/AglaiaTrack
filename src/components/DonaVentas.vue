@@ -17,7 +17,7 @@ interface Segmento {
 
 // Cómo se reparte lo vendido: lo que queda, lo invertido en efectivo y lo pagado a la tarjeta.
 const segmentos = computed<Segmento[]>(() => [
-  { nombre: 'Ganancias disponibles', tipo: 'venta', monto: Math.max(0, props.totales.gananciasActuales), color: 'var(--tipo-venta)' },
+  { nombre: 'Disponible de ventas', tipo: 'venta', monto: Math.max(0, props.totales.gananciasActuales), color: 'var(--tipo-venta)' },
   { nombre: 'Invertido en efectivo', tipo: 'inversion_efectivo', monto: props.totales.inversionEfectivo, color: 'var(--tipo-efectivo)' },
   { nombre: `Pagado a la tarjeta ${config.tarjeta.nombre}`, tipo: 'pago_tarjeta', monto: props.totales.pagosTarjeta, color: 'var(--tipo-pago)' },
 ])

@@ -1,5 +1,5 @@
 {
-  "cuenta": {"saldoInicial":0,"desde":null},
+  "cuenta": {"saldoInicial":48500,"desde":"2026-12-24"},
   "movimientos": [
     {"id":"2026-12-13-01","fecha":"2026-12-13","tipo":"inversion_tarjeta","monto":15600,"descripcion":"10 PRODUCTOS"},
     {"id":"2026-12-14-01","fecha":"2026-12-14","tipo":"venta","monto":7000,"descripcion":"abono de otro polvo"},

@@ -55,10 +55,10 @@ Un movimiento por línea, en JSON compacto, ordenados por fecha y luego por id.
 
 ## Cálculos
 
-- **Ganancias actuales** = ventas − inversión en efectivo − pagos de tarjeta
+- **Ganancias** = ventas − inversión en efectivo − deuda de la tarjeta (es decir, ventas − todo lo invertido). Mientras sea negativo se muestra ₡0 y "te faltan ₡X para cubrir la deuda de la tarjeta".
+- **Disponible de ventas** = ventas − inversión en efectivo − pagos de tarjeta
 - **Deuda tarjeta** = inversión con tarjeta − pagos de tarjeta
 - **Total invertido** = inversión con tarjeta + inversión en efectivo
-- **Balance neto** = ganancias actuales − deuda tarjeta
 - **Por cobrar** = suma de pendientes
 - **Efectivo total en cuenta** = saldo inicial + (ventas − inversión en efectivo − pagos de tarjeta ± ajustes) desde `cuenta.desde`
 

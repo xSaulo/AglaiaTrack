@@ -7,11 +7,11 @@ export interface Totales {
   pagosTarjeta: number
   /** Lo que se debe hoy en la tarjeta: compras con tarjeta − pagos. */
   deudaTarjeta: number
-  /** Dinero de las ventas que queda: ventas − inversión en efectivo − pagos de tarjeta. */
+  /** Disponible de ventas: ventas − inversión en efectivo − pagos de tarjeta. */
   gananciasActuales: number
   /** Todo lo invertido en el negocio, con tarjeta y en efectivo. */
   totalInvertido: number
-  /** Ganancias actuales menos la deuda de la tarjeta: lo que de verdad queda libre. */
+  /** Ganancia real: disponible de ventas menos la deuda de la tarjeta (= ventas − inversión en efectivo − compras con tarjeta). */
   balanceNeto: number
   /** Lo que los clientes todavía deben. No cuenta en ventas ni ganancias. */
   pendientes: number

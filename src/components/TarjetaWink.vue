@@ -117,7 +117,7 @@ const pagoSim = computed(() => (montoSim.value && montoSim.value > 0 ? montoSim.
 
     <!-- Calculadora de pago -->
     <button type="button" class="simular" :aria-expanded="abrirSimulador" @click="abrirSimulador = !abrirSimulador">
-      <span>Calcular un pago con las ganancias</span>
+      <span>Calcular un pago con lo disponible</span>
       <span class="simular__flecha" :class="{ abierta: abrirSimulador }" aria-hidden="true">⌄</span>
     </button>
     <div v-if="abrirSimulador" class="sim">
@@ -135,7 +135,7 @@ const pagoSim = computed(() => (montoSim.value && montoSim.value > 0 ? montoSim.
       </div>
       <div v-if="pagoSim > 0" class="sim__res">
         <div>
-          <p class="subtitulo">Ganancias quedarían</p>
+          <p class="subtitulo">Disponible quedaría</p>
           <p class="num" :class="{ neg: totales.gananciasActuales - pagoSim < 0 }">
             {{ dinero(totales.gananciasActuales - pagoSim) }}
           </p>
@@ -146,7 +146,7 @@ const pagoSim = computed(() => (montoSim.value && montoSim.value > 0 ? montoSim.
         </div>
       </div>
       <p v-if="pagoSim > 0 && totales.gananciasActuales - pagoSim < 0" class="sim__aviso">
-        Las ganancias actuales no alcanzan para ese pago.
+        Lo disponible de ventas no alcanza para ese pago.
       </p>
       <p class="subtitulo">Solo calcula, no guarda nada.</p>
     </div>

@@ -13,8 +13,8 @@ const enTelefono = computed(() => (props.editando ? esLocal(props.editando) : !c
 const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'venta', ayuda: 'Lo que te pagó un cliente' },
   { valor: 'inversion_tarjeta', ayuda: 'Compra pagada con la tarjeta' },
-  { valor: 'inversion_efectivo', ayuda: 'Compra pagada con las ganancias' },
-  { valor: 'pago_tarjeta', ayuda: 'Pagaste la tarjeta con las ganancias' },
+  { valor: 'inversion_efectivo', ayuda: 'Compra pagada con efectivo de las ventas' },
+  { valor: 'pago_tarjeta', ayuda: 'Pagaste la tarjeta con efectivo de las ventas' },
   { valor: 'pendiente', ayuda: 'Lo que un cliente te debe todavía; no suma a ventas hasta que paga' },
   { valor: 'ajuste', ayuda: 'Cuadra el efectivo en cuenta con el banco; usa negativo para restar' },
 ]

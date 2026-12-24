@@ -122,7 +122,7 @@ async function cuadrar() {
           <input id="cuenta-desde" v-model="desde" type="date" />
         </label>
       </div>
-      <p class="nota">Se suman los movimientos desde esa fecha, incluida.</p>
+      <p class="nota">Es el saldo al empezar ese día: se suman los movimientos desde esa fecha, incluida.</p>
       <p v-if="!conectado" class="nota">Sin la llave de GitHub esto no se puede guardar aquí: pídemelo por el chat.</p>
       <button type="submit" class="boton boton--fuerte" :disabled="trabajando || !conectado">
         {{ trabajando ? 'Guardando…' : 'Guardar saldo inicial' }}

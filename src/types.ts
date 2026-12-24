@@ -1,9 +1,9 @@
 /**
  * Tipos de movimiento:
- * - venta:              dinero que entra por ventas a clientes (suma a las ganancias)
+ * - venta:              dinero que entra por ventas a clientes
  * - inversion_tarjeta:  compra para el negocio pagada con la tarjeta de crédito (suma a la deuda)
- * - inversion_efectivo: compra para el negocio pagada con efectivo de las ganancias (resta de las ganancias)
- * - pago_tarjeta:       pago de la tarjeta hecho con las ganancias (resta de las ganancias y baja la deuda)
+ * - inversion_efectivo: compra para el negocio pagada con efectivo de las ventas
+ * - pago_tarjeta:       pago de la tarjeta con efectivo de las ventas (baja la deuda)
  * - pendiente:          lo que un cliente todavía debe (no cuenta en ventas ni ganancias hasta que paga)
  * - ajuste:             cuadra el efectivo en cuenta con el banco; monto positivo o negativo, no toca ganancias
  */

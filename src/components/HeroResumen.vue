@@ -40,20 +40,24 @@ function arco(x: number, alto: number): string {
       </header>
 
       <div class="saldo">
-        <p class="saldo__etiqueta">Ganancias actuales</p>
-        <p class="saldo__monto num" :class="{ 'saldo__monto--neg': totales.gananciasActuales < 0 }">
-          {{ dinero(totales.gananciasActuales) }}
+        <p class="saldo__etiqueta">Ganancias</p>
+        <p class="saldo__monto num">{{ dinero(Math.max(0, totales.balanceNeto)) }}</p>
+        <p v-if="totales.balanceNeto < 0" class="saldo__neto saldo__neto--neg">
+          Te faltan <strong class="num">{{ dinero(-totales.balanceNeto) }}</strong> para cubrir la deuda de la tarjeta
         </p>
-        <p class="saldo__neto" :class="totales.balanceNeto < 0 ? 'saldo__neto--neg' : 'saldo__neto--pos'">
-          Balance neto <strong class="num">{{ dinero(totales.balanceNeto) }}</strong>
-        </p>
-        <p class="saldo__ayuda">Ganancias menos la deuda de la tarjeta</p>
+        <p v-else-if="totales.ventas > 0" class="saldo__neto saldo__neto--pos">Ya cubriste lo invertido y la tarjeta</p>
+        <p class="saldo__ayuda">Ventas menos todo lo invertido, en efectivo y con tarjeta</p>
         <p v-if="totales.pendientes > 0" class="saldo__cobrar">
           Por cobrar <strong class="num">{{ dinero(totales.pendientes) }}</strong>
         </p>
       </div>
 
       <div class="stats">
+        <div class="stat">
+          <span class="stat__punto stat__punto--disponible"></span>
+          <p class="stat__etiqueta">Disponible de ventas</p>
+          <p class="stat__monto num">{{ dinero(totales.gananciasActuales) }}</p>
+        </div>
         <div class="stat">
           <span class="stat__punto stat__punto--venta"></span>
           <p class="stat__etiqueta">Ventas</p>
@@ -176,6 +180,7 @@ function arco(x: number, alto: number): string {
 }
 
 .saldo__neto {
+  max-width: 34ch;
   font-size: 0.85rem;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
@@ -206,7 +211,7 @@ function arco(x: number, alto: number): string {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -226,6 +231,9 @@ function arco(x: number, alto: number): string {
   margin-bottom: 0.45rem;
 }
 
+.stat__punto--disponible {
+  background: var(--aglaia-crema);
+}
 .stat__punto--venta {
   background: #8fd1ae;
 }
