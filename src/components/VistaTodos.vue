@@ -99,11 +99,11 @@ onBeforeUnmount(() => {
       <div class="tarjeta resumen">
         <p class="titulo-seccion">Totales de lo filtrado</p>
         <dl>
-          <div><dt>Ventas</dt><dd class="num venta">{{ dinero(totales.venta) }}</dd></div>
-          <div><dt>Con tarjeta</dt><dd class="num tarjeta">{{ dinero(totales.inversion_tarjeta) }}</dd></div>
-          <div><dt>En efectivo</dt><dd class="num efectivo">{{ dinero(totales.inversion_efectivo) }}</dd></div>
-          <div><dt>Pagos tarjeta</dt><dd class="num pago">{{ dinero(totales.pago_tarjeta) }}</dd></div>
-          <div><dt>Pendientes</dt><dd class="num pendiente">{{ dinero(totales.pendiente) }}</dd></div>
+          <div><dt>Ventas</dt><dd class="num c-venta">{{ dinero(totales.venta) }}</dd></div>
+          <div><dt>Con tarjeta</dt><dd class="num c-tarjeta">{{ dinero(totales.inversion_tarjeta) }}</dd></div>
+          <div><dt>En efectivo</dt><dd class="num c-efectivo">{{ dinero(totales.inversion_efectivo) }}</dd></div>
+          <div><dt>Pagos tarjeta</dt><dd class="num c-pago">{{ dinero(totales.pago_tarjeta) }}</dd></div>
+          <div><dt>Pendientes</dt><dd class="num c-pendiente">{{ dinero(totales.pendiente) }}</dd></div>
           <div><dt>Ajustes</dt><dd class="num">{{ dinero(totales.ajuste) }}</dd></div>
           <div><dt>Ventas − efectivo − pagos</dt><dd class="num">{{ dinero(totales.venta - totales.inversion_efectivo - totales.pago_tarjeta) }}</dd></div>
         </dl>
@@ -272,19 +272,19 @@ dd {
   font-size: 0.95rem;
 }
 
-dd.venta {
+dd.c-venta {
   color: var(--tipo-venta);
 }
-dd.tarjeta {
+dd.c-tarjeta {
   color: var(--tipo-tarjeta);
 }
-dd.efectivo {
+dd.c-efectivo {
   color: var(--tipo-efectivo);
 }
-dd.pago {
+dd.c-pago {
   color: var(--tipo-pago);
 }
-dd.pendiente {
+dd.c-pendiente {
   color: var(--tipo-pendiente);
 }
 

@@ -61,16 +61,27 @@ const pagando = ref<MovimientoVista | null>(null)
 
 // Vista "Revisar todo" (#todos)
 const verTodo = ref(location.hash === '#todos')
+// true si la vista se abrió desde el sitio (hay una entrada de historial a la que volver)
+let empujado = false
 function abrirTodo() {
   verTodo.value = true
-  if (location.hash !== '#todos') history.pushState(null, '', '#todos')
+  if (location.hash !== '#todos') {
+    history.pushState(null, '', '#todos')
+    empujado = true
+  }
 }
 function cerrarTodo() {
-  if (location.hash === '#todos') history.back()
-  else verTodo.value = false
+  if (empujado && location.hash === '#todos') {
+    empujado = false
+    history.back()
+  } else {
+    history.replaceState(null, '', location.pathname + location.search)
+    verTodo.value = false
+  }
 }
 function alCambiarHash() {
   verTodo.value = location.hash === '#todos'
+  if (!verTodo.value) empujado = false
 }
 
 onMounted(async () => {
