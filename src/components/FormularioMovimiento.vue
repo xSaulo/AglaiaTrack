@@ -6,6 +6,8 @@ import { agregarLocal } from '../lib/locales'
 import { hoyTexto } from '../lib/fechas-hoy'
 import { dinero } from '../lib/formato'
 
+const emit = defineEmits<{ guardado: [mensaje: string] }>()
+
 const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'venta', ayuda: 'Lo que te pagó un cliente' },
   { valor: 'inversion_tarjeta', ayuda: 'Compra pagada con la tarjeta' },
@@ -58,11 +60,12 @@ function enviar() {
     : 'Se agregó, pero este navegador no deja guardarlo: se perderá al cerrar la página.'
   monto.value = null
   descripcion.value = ''
+  emit('guardado', mensaje.value)
 }
 </script>
 
 <template>
-  <section class="tarjeta formulario">
+  <section class="formulario">
     <h2>Registrar movimiento</h2>
     <p class="ayuda">Se guarda solo en este teléfono hasta que me lo pases por el chat.</p>
 
@@ -101,12 +104,10 @@ function enviar() {
 </template>
 
 <style scoped>
-.formulario {
-  padding: 1.25rem;
-}
-
 h2 {
-  font-size: 1.5rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.7rem;
+  font-weight: 600;
   color: var(--color-primario);
 }
 
@@ -161,9 +162,9 @@ legend {
 }
 
 .tipo.activo {
-  border-color: var(--color-primario);
-  background: var(--color-fondo);
-  box-shadow: inset 0 0 0 1px var(--color-primario);
+  border-color: var(--aglaia-dorado);
+  background: var(--color-acento-suave);
+  box-shadow: inset 0 0 0 1px var(--aglaia-dorado);
 }
 
 .tipo__nombre {
@@ -219,10 +220,11 @@ legend {
   font-size: 1rem;
   min-height: 48px;
   border: none;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--color-primario);
-  color: var(--color-fondo);
+  color: var(--aglaia-crema);
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(217, 185, 126, 0.5);
 }
 
 .boton:focus-visible {

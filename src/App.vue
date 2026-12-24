@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import AppHeader from './components/AppHeader.vue'
-import ResumenGanancias from './components/ResumenGanancias.vue'
-import FormularioMovimiento from './components/FormularioMovimiento.vue'
+import { computed, ref } from 'vue'
+import HeroResumen from './components/HeroResumen.vue'
+import TarjetaWink from './components/TarjetaWink.vue'
+import DonaVentas from './components/DonaVentas.vue'
 import PendientesTelefono from './components/PendientesTelefono.vue'
-import TarjetaCredito from './components/TarjetaCredito.vue'
-import SimuladorPago from './components/SimuladorPago.vue'
 import ListaMovimientos from './components/ListaMovimientos.vue'
+import HojaRegistro from './components/HojaRegistro.vue'
 import datos from './data/movimientos.json'
 import type { DatosMovimientos, MovimientoLocal, MovimientoVista } from './types'
 import { calcularTotales, ordenar } from './lib/calculos'
@@ -29,33 +28,71 @@ const todos = computed<MovimientoVista[]>(() => ordenar([...delSitio, ...delTele
 const totales = computed(() => calcularTotales(todos.value))
 const ciclo = computed(() => calcularCiclo(todos.value, hoy(), config.tarjeta.diaCorte, config.tarjeta.diaPago))
 const demo = import.meta.env.VITE_DEMO === '1'
+
+const aviso = ref('')
+let temporizador: ReturnType<typeof setTimeout> | undefined
+function mostrarAviso(texto: string) {
+  aviso.value = texto
+  clearTimeout(temporizador)
+  temporizador = setTimeout(() => (aviso.value = ''), 3500)
+}
 </script>
 
 <template>
-  <AppHeader />
+  <HeroResumen :totales="totales" :demo="demo" />
   <main class="contenedor principal">
-    <p v-if="demo" class="demo">Vista previa con datos de ejemplo</p>
-    <ResumenGanancias :totales="totales" />
-    <FormularioMovimiento />
+    <TarjetaWink :totales="totales" :ciclo="ciclo" />
     <PendientesTelefono :locales="delTelefono" />
-    <TarjetaCredito :ciclo="ciclo" />
-    <SimuladorPago :totales="totales" />
+    <DonaVentas :totales="totales" />
     <ListaMovimientos :movimientos="todos" />
+    <p class="pie">AGLAIA · los totales se acumulan desde el primer movimiento</p>
   </main>
+  <HojaRegistro @guardado="mostrarAviso" />
+  <Transition name="aviso">
+    <p v-if="aviso" class="aviso" role="status">{{ aviso }}</p>
+  </Transition>
 </template>
 
 <style scoped>
 .principal {
+  position: relative;
   display: grid;
   gap: 1rem;
-  width: min(680px, 100% - 1.5rem);
-  padding: 1rem 0 2.5rem;
+  margin-top: -4.25rem;
+  padding-bottom: 6.5rem;
 }
 
-.demo {
-  margin: 0;
+.pie {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   color: var(--color-texto-suave);
+  padding-top: 0.5rem;
+}
+
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(420px, calc(100% - 2rem));
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: var(--aglaia-ciruela);
+  color: var(--aglaia-crema);
+  border: 1px solid rgba(217, 185, 126, 0.5);
+  font-size: 0.85rem;
+  box-shadow: var(--sombra-fuerte);
+}
+
+.aviso-enter-active,
+.aviso-leave-active {
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.aviso-enter-from,
+.aviso-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 10px);
 }
 </style>

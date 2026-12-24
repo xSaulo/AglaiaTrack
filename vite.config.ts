@@ -5,4 +5,8 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()],
   base: '/AglaiaTrack/',
+  build: {
+    // El logo es pequeño: va dentro del bundle y no como archivo aparte.
+    assetsInlineLimit: 20_000,
+  },
 })

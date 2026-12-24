@@ -76,13 +76,13 @@ function borrarTodo() {
 .pendientes {
   display: grid;
   gap: 0.75rem;
-  padding: 1.25rem;
-  border: 2px dashed var(--color-acento);
+  background: var(--color-acento-suave);
+  border: 1px dashed var(--aglaia-dorado);
 }
 
 h2 {
-  font-size: 1.5rem;
-  color: var(--color-primario);
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .texto {
@@ -105,12 +105,12 @@ h2 {
   border: none;
   border-radius: 10px;
   background: var(--color-primario);
-  color: var(--color-fondo);
+  color: var(--aglaia-crema);
   cursor: pointer;
 }
 
 .boton--suave {
-  background: var(--color-fondo);
+  background: var(--color-superficie);
   color: var(--color-primario);
   border: 1px solid var(--color-borde);
 }
@@ -132,7 +132,7 @@ textarea {
   padding: 0.6rem;
   border: 1px solid var(--color-borde);
   border-radius: 10px;
-  background: var(--color-fondo);
+  background: var(--color-superficie);
   color: var(--color-texto);
 }
 

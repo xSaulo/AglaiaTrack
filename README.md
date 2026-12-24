@@ -13,7 +13,7 @@ Control de ingresos, inversiones y ganancias de **AGLAIA**. Solo frontend, sin b
 
 ### Desde el formulario del sitio
 
-El formulario guarda en el navegador de ese teléfono (localStorage), no en el repo. Esos movimientos se ven marcados como "Solo en este teléfono" y se suman a los totales de ese teléfono. Con "Copiar para enviar" se copian en JSON; se pegan en el chat, se agregan a `movimientos.json` (con su `id`) y se hace push. Cuando el sitio ya los tiene, el teléfono los reconoce (misma fecha, tipo, monto y descripción), deja de contarlos dos veces y ofrece quitarlos.
+El botón **Registrar** abre el formulario. Guarda en el navegador de ese teléfono (localStorage), no en el repo. Esos movimientos se ven marcados como "Solo en este teléfono" y se suman a los totales de ese teléfono. Con "Copiar para enviar" se copian en JSON; se pegan en el chat, se agregan a `movimientos.json` (con su `id`) y se hace push. Cuando el sitio ya los tiene, el teléfono los reconoce (misma fecha, tipo, monto y descripción), deja de contarlos dos veces y ofrece quitarlos.
 
 ### Formato
 
@@ -82,8 +82,8 @@ src/styles/           theme.css (paleta de AGLAIA) y base.css
 ## Moneda, colores y logo
 
 - **Moneda:** `src/config.ts` → `moneda` (`CRC` colones o `USD` dólares).
-- **Colores:** variables CSS en `src/styles/theme.css`; cambiarlas ahí cambia todo el sitio.
-- **Logo:** `src/assets/logo.svg` (para PNG, cambiar el import en `src/components/AppHeader.vue`); ícono de la pestaña en `public/favicon.svg`.
+- **Colores:** variables CSS en `src/styles/theme.css`, tomadas del logo (ciruela `#2a1820`, dorado `#d9b97e`, crema `#faf6f1`, bronce `#8a7053`); cambiarlas ahí cambia todo el sitio.
+- **Logo:** `src/assets/logo.png` (el arco con la palabra AGLAIA, recortado del logo oficial); ícono de la pestaña en `public/favicon.svg`.
 
 ## Desarrollo local
 

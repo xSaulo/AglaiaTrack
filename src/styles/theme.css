@@ -1,23 +1,47 @@
 /*
-  Paleta de AGLAIA.
-  Valores provisionales hasta tener el logo oficial: al recibirlo,
-  se cambian solo estas variables y todo el sitio toma los colores.
+  Paleta de AGLAIA, tomada del logo.
+  Cambiar estas variables cambia todo el sitio.
 */
 :root {
-  --color-primario: #8e3b46;     /* vino */
-  --color-primario-suave: #b5646e;
-  --color-acento: #d8b26e;       /* dorado */
-  --color-fondo: #f8eeea;        /* nude claro */
+  /* Colores del logo */
+  --aglaia-ciruela: #2a1820;
+  --aglaia-dorado: #d9b97e;
+  --aglaia-crema: #faf6f1;
+  --aglaia-bronce: #8a7053;
+  --aglaia-bronce-oscuro: #675041;
+
+  /* Fondo superior */
+  --degradado-1: #2a1820;
+  --degradado-2: #3a222c;
+  --degradado-3: #55333f;
+
+  --color-primario: #2a1820;
+  --color-primario-suave: #6e4553;
+  --color-acento: #d9b97e;
+  --color-acento-suave: #f4e9d4;
+  --color-fondo: #faf6f1;
   --color-superficie: #ffffff;
-  --color-borde: #ead7d1;
-  --color-texto: #3b2a2e;
-  --color-texto-suave: #7a6468;
-  --color-positivo: #3f7d5a;
-  --color-negativo: #b23a48;
+  --color-borde: #ece3d8;
+  --color-texto: #2a1820;
+  --color-texto-suave: #7d6656;
+  --color-positivo: #3d8a63;
+  --color-negativo: #c2485c;
+
+  /* Colores por tipo de movimiento */
+  --tipo-venta: #3d8a63;
+  --tipo-venta-fondo: #e5f2ea;
+  --tipo-tarjeta: #8a4a6a;
+  --tipo-tarjeta-fondo: #f3e6ec;
+  --tipo-efectivo: #b5863a;
+  --tipo-efectivo-fondo: #f6ecd9;
+  --tipo-pago: #c2485c;
+  --tipo-pago-fondo: #f9e4e7;
 
   --fuente-titulos: 'Cormorant Garamond', Georgia, serif;
-  --fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --radio: 14px;
-  --sombra: 0 6px 24px rgba(142, 59, 70, 0.08);
+  --radio: 22px;
+  --radio-chico: 14px;
+  --sombra: 0 10px 30px rgba(42, 24, 32, 0.07), 0 2px 6px rgba(42, 24, 32, 0.04);
+  --sombra-fuerte: 0 18px 40px rgba(42, 24, 32, 0.25);
 }
