@@ -2,8 +2,30 @@
 import { computed, ref } from 'vue'
 import type { MovimientoLocal } from '../types'
 import { borrarLocales, textoParaEnviar } from '../lib/locales'
+import { conectado, subirLocales } from '../lib/almacen'
+import { compartirTexto } from '../lib/compartir'
 
 const props = defineProps<{ locales: MovimientoLocal[] }>()
+const emit = defineEmits<{ aviso: [texto: string] }>()
+const subiendo = ref(false)
+const errorSubida = ref('')
+
+async function subir() {
+  subiendo.value = true
+  errorSubida.value = ''
+  try {
+    emit('aviso', await subirLocales(porSubir.value))
+  } catch (e) {
+    errorSubida.value = e instanceof Error ? e.message : 'No se pudo subir.'
+  } finally {
+    subiendo.value = false
+  }
+}
+
+async function enviar() {
+  const r = await compartirTexto(texto.value)
+  if (r === 'copiado') emit('aviso', 'Texto copiado para pegarlo en el chat.')
+}
 
 const porSubir = computed(() => props.locales.filter((m) => !m.subido))
 const yaSubidos = computed(() => props.locales.filter((m) => m.subido))
@@ -43,11 +65,16 @@ function borrarTodo() {
         en el chat para subirlos al sitio. Con Editar, en la lista, los corriges o eliminas.
       </p>
       <div class="acciones">
-        <button type="button" class="boton" @click="copiar">{{ copiado ? 'Copiado' : 'Copiar para enviar' }}</button>
+        <button v-if="conectado" type="button" class="boton" :disabled="subiendo" @click="subir">
+          {{ subiendo ? 'Subiendo…' : 'Subir al sitio' }}
+        </button>
+        <button v-else type="button" class="boton" @click="enviar">Enviar texto</button>
+        <button type="button" class="boton boton--suave" @click="copiar">{{ copiado ? 'Copiado' : 'Copiar JSON' }}</button>
         <button type="button" class="boton boton--suave" @click="mostrarTexto = !mostrarTexto">
           {{ mostrarTexto ? 'Ocultar texto' : 'Ver texto' }}
         </button>
       </div>
+      <p v-if="errorSubida" class="texto texto--error">{{ errorSubida }}</p>
       <textarea v-if="mostrarTexto" readonly :value="texto" rows="8" aria-label="Texto para enviar" @focus="($event.target as HTMLTextAreaElement).select()"></textarea>
     </template>
 
@@ -90,6 +117,10 @@ h2 {
   font-size: 0.9rem;
 }
 
+.texto--error {
+  color: var(--color-negativo);
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;
@@ -107,6 +138,10 @@ h2 {
   background: var(--color-primario);
   color: var(--aglaia-crema);
   cursor: pointer;
+}
+
+.boton:disabled {
+  opacity: 0.7;
 }
 
 .boton--suave {

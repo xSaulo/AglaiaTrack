@@ -48,6 +48,9 @@ function arco(x: number, alto: number): string {
           Balance neto <strong class="num">{{ dinero(totales.balanceNeto) }}</strong>
         </p>
         <p class="saldo__ayuda">Ganancias menos la deuda de la tarjeta</p>
+        <p v-if="totales.pendientes > 0" class="saldo__cobrar">
+          Por cobrar <strong class="num">{{ dinero(totales.pendientes) }}</strong>
+        </p>
       </div>
 
       <div class="stats">
@@ -186,6 +189,14 @@ function arco(x: number, alto: number): string {
 .saldo__neto--neg {
   background: rgba(194, 72, 92, 0.25);
   border: 1px solid rgba(240, 160, 175, 0.4);
+}
+
+.saldo__cobrar {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(217, 185, 126, 0.6);
+  color: var(--aglaia-dorado);
 }
 
 .saldo__ayuda {

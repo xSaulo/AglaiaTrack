@@ -22,9 +22,18 @@ withDefaults(defineProps<{ tipo: TipoMovimiento; tamano?: number }>(), { tamano:
         <circle cx="12" cy="12" r="2.6" />
         <path d="M6 9.5v5M18 9.5v5" />
       </template>
-      <template v-else>
+      <template v-else-if="tipo === 'pago_tarjeta'">
         <circle cx="12" cy="12" r="8.5" />
         <path d="M8.5 12.2l2.4 2.4 4.6-4.8" />
+      </template>
+      <template v-else-if="tipo === 'pendiente'">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </template>
+      <template v-else>
+        <path d="M4 8h10M18 8h2M4 16h2M10 16h10" />
+        <circle cx="16" cy="8" r="2" />
+        <circle cx="8" cy="16" r="2" />
       </template>
     </svg>
   </span>
@@ -54,6 +63,14 @@ withDefaults(defineProps<{ tipo: TipoMovimiento; tamano?: number }>(), { tamano:
 .icono--inversion_efectivo {
   color: var(--tipo-efectivo);
   background: var(--tipo-efectivo-fondo);
+}
+.icono--ajuste {
+  color: var(--tipo-ajuste);
+  background: var(--tipo-ajuste-fondo);
+}
+.icono--pendiente {
+  color: var(--tipo-pendiente);
+  background: var(--tipo-pendiente-fondo);
 }
 .icono--pago_tarjeta {
   color: var(--tipo-pago);

@@ -1,65 +1,103 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import HeroResumen from './components/HeroResumen.vue'
 import TarjetaWink from './components/TarjetaWink.vue'
 import DonaVentas from './components/DonaVentas.vue'
 import PendientesTelefono from './components/PendientesTelefono.vue'
 import ListaMovimientos from './components/ListaMovimientos.vue'
 import HojaRegistro from './components/HojaRegistro.vue'
-import datos from './data/movimientos.json'
-import type { DatosMovimientos, Movimiento, MovimientoLocal, MovimientoVista } from './types'
-import { calcularTotales, ordenar } from './lib/calculos'
+import HojaPago from './components/HojaPago.vue'
+import VistaTodos from './components/VistaTodos.vue'
+import ConexionGitHub from './components/ConexionGitHub.vue'
+import CuentaEfectivo from './components/CuentaEfectivo.vue'
+import type { MovimientoLocal, MovimientoVista } from './types'
+import { calcularCuenta, calcularTotales, ordenar } from './lib/calculos'
 import { calcularCiclo } from './lib/tarjeta'
 import { hoy } from './lib/fechas'
 import { huella, locales } from './lib/locales'
+import { cuentaSitio, delSitio, refrescar } from './lib/almacen'
 import { config } from './config'
 
-const delSitio = (datos as DatosMovimientos).movimientos
-const huellasSitio = new Set(delSitio.map(huella))
+const huellasSitio = computed(() => new Set(delSitio.value.map(huella)))
 
-// Movimientos guardados en este teléfono, marcando los que ya están en movimientos.json.
+// Movimientos guardados en este teléfono, marcando los que ya están en el sitio.
 const delTelefono = computed<MovimientoLocal[]>(() =>
-  locales.value.map((m) => ({ ...m, local: true, subido: huellasSitio.has(huella(m)) })),
+  locales.value.map((m) => ({ ...m, local: true, subido: huellasSitio.value.has(huella(m)) })),
 )
 
 // Para los cálculos y la lista: los del sitio más los del teléfono que aún no se han subido.
-const todos = computed<MovimientoVista[]>(() => ordenar([...delSitio, ...delTelefono.value.filter((m) => !m.subido)]))
+const todos = computed<MovimientoVista[]>(() =>
+  ordenar([...delSitio.value, ...delTelefono.value.filter((m) => !m.subido)]),
+)
 
 const totales = computed(() => calcularTotales(todos.value))
+const cuenta = computed(() => calcularCuenta(todos.value, cuentaSitio.value))
 const ciclo = computed(() => calcularCiclo(todos.value, hoy(), config.tarjeta.diaCorte, config.tarjeta.diaPago))
 const demo = import.meta.env.VITE_DEMO === '1'
 
-// Hoja del formulario: nueva o editando un movimiento del teléfono.
-const hojaAbierta = ref(false)
-const editando = ref<Movimiento | null>(null)
-
-function abrirNuevo() {
-  editando.value = null
-  hojaAbierta.value = true
-}
-
-function abrirEdicion(m: Movimiento) {
-  const { id, fecha, tipo, monto, descripcion } = m
-  editando.value = { id, fecha, tipo, monto, descripcion }
-  hojaAbierta.value = true
-}
-
+// Avisos
 const aviso = ref('')
 let temporizador: ReturnType<typeof setTimeout> | undefined
 function mostrarAviso(texto: string) {
   aviso.value = texto
   clearTimeout(temporizador)
-  temporizador = setTimeout(() => (aviso.value = ''), 3500)
+  temporizador = setTimeout(() => (aviso.value = ''), 4000)
 }
+
+// Formulario: nuevo o editando
+const hojaAbierta = ref(false)
+const editando = ref<MovimientoVista | null>(null)
+function abrirNuevo() {
+  editando.value = null
+  hojaAbierta.value = true
+}
+function abrirEdicion(m: MovimientoVista) {
+  editando.value = m
+  hojaAbierta.value = true
+}
+
+// Pago de un pendiente
+const pagando = ref<MovimientoVista | null>(null)
+
+// Vista "Revisar todo" (#todos)
+const verTodo = ref(location.hash === '#todos')
+function abrirTodo() {
+  verTodo.value = true
+  if (location.hash !== '#todos') history.pushState(null, '', '#todos')
+}
+function cerrarTodo() {
+  if (location.hash === '#todos') history.back()
+  else verTodo.value = false
+}
+function alCambiarHash() {
+  verTodo.value = location.hash === '#todos'
+}
+
+onMounted(async () => {
+  addEventListener('hashchange', alCambiarHash)
+  addEventListener('popstate', alCambiarHash)
+  if (demo) return
+  try {
+    await refrescar()
+  } catch (e) {
+    mostrarAviso(e instanceof Error ? e.message : 'No se pudo leer GitHub.')
+  }
+})
+onBeforeUnmount(() => {
+  removeEventListener('hashchange', alCambiarHash)
+  removeEventListener('popstate', alCambiarHash)
+})
 </script>
 
 <template>
   <HeroResumen :totales="totales" :demo="demo" />
   <main class="contenedor principal">
+    <CuentaEfectivo :estado="cuenta" @aviso="mostrarAviso" />
     <TarjetaWink :totales="totales" :ciclo="ciclo" />
-    <PendientesTelefono :locales="delTelefono" />
+    <PendientesTelefono :locales="delTelefono" @aviso="mostrarAviso" />
     <DonaVentas :totales="totales" />
-    <ListaMovimientos :movimientos="todos" @editar="abrirEdicion" />
+    <ListaMovimientos :movimientos="todos" @editar="abrirEdicion" @pagar="pagando = $event" @todo="abrirTodo" />
+    <ConexionGitHub v-if="!demo" @aviso="mostrarAviso" />
     <p class="pie">AGLAIA · los totales se acumulan desde el primer movimiento</p>
   </main>
   <HojaRegistro
@@ -68,6 +106,14 @@ function mostrarAviso(texto: string) {
     @abrir="abrirNuevo"
     @cerrar="hojaAbierta = false"
     @guardado="mostrarAviso"
+  />
+  <HojaPago :pendiente="pagando" @cerrar="pagando = null" @aviso="mostrarAviso" />
+  <VistaTodos
+    v-if="verTodo"
+    :movimientos="todos"
+    @cerrar="cerrarTodo"
+    @editar="abrirEdicion"
+    @pagar="pagando = $event"
   />
   <Transition name="aviso">
     <p v-if="aviso" class="aviso" role="status">{{ aviso }}</p>
@@ -95,7 +141,7 @@ function mostrarAviso(texto: string) {
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
   transform: translateX(-50%);
-  z-index: 40;
+  z-index: 60;
   width: min(420px, calc(100% - 2rem));
   padding: 0.8rem 1rem;
   border-radius: 14px;

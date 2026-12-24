@@ -36,6 +36,10 @@
   --tipo-efectivo-fondo: #f6ecd9;
   --tipo-pago: #c2485c;
   --tipo-pago-fondo: #f9e4e7;
+  --tipo-pendiente: #5f6b8a;
+  --tipo-pendiente-fondo: #e8ebf3;
+  --tipo-ajuste: #7d6656;
+  --tipo-ajuste-fondo: #efe9e3;
 
   --fuente-titulos: 'Cormorant Garamond', Georgia, serif;
   --fuente-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

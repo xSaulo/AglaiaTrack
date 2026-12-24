@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { esLocal, type MovimientoVista, type TipoMovimiento } from '../types'
+import type { MovimientoVista, TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
 import { dinero } from '../lib/formato'
 import { fechaLarga, hoy, parseFecha, sumarDias } from '../lib/fechas'
-import IconoTipo from './IconoTipo.vue'
+import FilaMovimiento from './FilaMovimiento.vue'
 
 const props = defineProps<{ movimientos: MovimientoVista[] }>()
-const emit = defineEmits<{ editar: [m: MovimientoVista] }>()
+const emit = defineEmits<{ editar: [m: MovimientoVista]; pagar: [m: MovimientoVista]; todo: [] }>()
 
 type Filtro = 'todos' | TipoMovimiento
 const filtro = ref<Filtro>('todos')
 const diaElegido = ref<string | null>(null)
-// Movimiento del sitio cuyo aviso de "pídemelo por el chat" está abierto.
-const ayudaAbierta = ref<string | null>(null)
 
 const opciones: { valor: Filtro; texto: string }[] = [
   { valor: 'todos', texto: 'Todos' },
@@ -21,6 +19,8 @@ const opciones: { valor: Filtro; texto: string }[] = [
   { valor: 'inversion_tarjeta', texto: infoTipos.inversion_tarjeta.corta },
   { valor: 'inversion_efectivo', texto: infoTipos.inversion_efectivo.corta },
   { valor: 'pago_tarjeta', texto: infoTipos.pago_tarjeta.corta },
+  { valor: 'pendiente', texto: infoTipos.pendiente.corta },
+  { valor: 'ajuste', texto: infoTipos.ajuste.corta },
 ]
 
 function aTexto(d: Date): string {
@@ -94,7 +94,10 @@ const grupos = computed(() => {
         <h2 class="titulo-seccion">Movimientos</h2>
         <p class="subtitulo">{{ mesVisible }}</p>
       </div>
-      <button v-if="diaElegido" type="button" class="ver-todo" @click="diaElegido = null">Ver todos los días</button>
+      <div class="lista__botones">
+        <button v-if="diaElegido" type="button" class="ver-todo" @click="diaElegido = null">Todos los días</button>
+        <button type="button" class="ver-todo ver-todo--fuerte" @click="emit('todo')">Revisar todo</button>
+      </div>
     </div>
 
     <div ref="tira" class="dias" aria-label="Elegir día">
@@ -136,35 +139,7 @@ const grupos = computed(() => {
         <span v-if="g.ventas > 0" class="grupo__ventas num">+{{ dinero(g.ventas) }} en ventas</span>
       </div>
       <ul>
-        <li v-for="m in g.movs" :key="m.id" class="mov" :class="{ 'mov--local': esLocal(m) }">
-          <IconoTipo :tipo="m.tipo" />
-          <div class="mov__info">
-            <p class="mov__descripcion">{{ m.descripcion }}</p>
-            <p class="mov__meta">{{ infoTipos[m.tipo].etiqueta }}</p>
-            <p v-if="esLocal(m)" class="mov__local">
-              <span class="insignia">Solo en este teléfono</span>
-              <button type="button" class="mini mini--editar" @click="emit('editar', m)">Editar</button>
-            </p>
-            <p v-else-if="ayudaAbierta === m.id" class="mov__ayuda">
-              Este ya está guardado en el sitio. Para corregirlo o borrarlo, pídemelo por el chat.
-            </p>
-          </div>
-          <div class="mov__lado">
-            <p class="mov__monto num" :class="`mov__monto--${infoTipos[m.tipo].clase}`">
-              {{ infoTipos[m.tipo].signo }}{{ dinero(m.monto) }}
-            </p>
-            <button
-              v-if="!esLocal(m)"
-              type="button"
-              class="corregir"
-              :aria-expanded="ayudaAbierta === m.id"
-              :aria-label="`Corregir ${m.descripcion}`"
-              @click="ayudaAbierta = ayudaAbierta === m.id ? null : m.id"
-            >
-              Corregir
-            </button>
-          </div>
-        </li>
+        <FilaMovimiento v-for="m in g.movs" :key="m.id" :m="m" @editar="emit('editar', $event)" @pagar="emit('pagar', $event)" />
       </ul>
     </div>
   </section>
@@ -318,112 +293,15 @@ ul {
   gap: 0.35rem;
 }
 
-.mov {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem;
-  border-radius: var(--radio-chico);
-  background: var(--color-fondo);
-}
-
-.mov--local {
-  background: var(--color-acento-suave);
-  box-shadow: inset 0 0 0 1px rgba(233, 183, 124, 0.7);
-}
-
-.mov__info {
-  flex: 1;
-}
-
-.mov__descripcion {
-  font-weight: 600;
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-.mov__meta {
-  font-size: 0.74rem;
-  color: var(--color-texto-suave);
-}
-
-.mov__local {
+.lista__botones {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  justify-content: flex-end;
   gap: 0.35rem;
-  margin-top: 0.3rem;
 }
 
-.insignia {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #9a6526;
-}
-
-.mini {
-  font-size: 0.72rem;
-  font-weight: 600;
-  min-height: 30px;
-  padding: 0 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-borde);
-  background: #fff;
-  cursor: pointer;
-}
-
-.mini--editar {
+.ver-todo--fuerte {
   background: var(--aglaia-ciruela);
-  border-color: var(--aglaia-ciruela);
   color: var(--aglaia-crema);
-  padding: 0 0.9rem;
-}
-
-.mov__ayuda {
-  margin-top: 0.3rem;
-  font-size: 0.74rem;
-  color: var(--color-texto-suave);
-  background: var(--color-superficie);
-  border-radius: 10px;
-  padding: 0.4rem 0.55rem;
-}
-
-.mov__lado {
-  display: grid;
-  justify-items: end;
-  gap: 0.2rem;
-}
-
-.corregir {
-  border: none;
-  background: none;
-  padding: 0.2rem 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.mov__monto {
-  font-weight: 800;
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
-
-.mov__monto--venta {
-  color: var(--tipo-venta);
-}
-.mov__monto--tarjeta {
-  color: var(--tipo-tarjeta);
-}
-.mov__monto--efectivo {
-  color: var(--tipo-efectivo);
-}
-.mov__monto--pago {
-  color: var(--tipo-pago);
 }
 </style>

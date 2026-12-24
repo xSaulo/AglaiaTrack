@@ -1,4 +1,4 @@
-import type { Movimiento, TipoMovimiento } from '../types'
+import type { Cuenta, Movimiento, TipoMovimiento } from '../types'
 
 export interface Totales {
   ventas: number
@@ -13,6 +13,8 @@ export interface Totales {
   totalInvertido: number
   /** Ganancias actuales menos la deuda de la tarjeta: lo que de verdad queda libre. */
   balanceNeto: number
+  /** Lo que los clientes todavía deben. No cuenta en ventas ni ganancias. */
+  pendientes: number
 }
 
 function suma(movs: Movimiento[], tipo: TipoMovimiento): number {
@@ -37,6 +39,36 @@ export function calcularTotales(movs: Movimiento[]): Totales {
     gananciasActuales,
     totalInvertido: inversionTarjeta + inversionEfectivo,
     balanceNeto: gananciasActuales - deudaTarjeta,
+    pendientes: suma(movs, 'pendiente'),
+  }
+}
+
+export interface EstadoCuenta {
+  saldoInicial: number
+  desde: string | null
+  ventas: number
+  inversionEfectivo: number
+  pagosTarjeta: number
+  ajustes: number
+  /** Saldo inicial + ventas − inversión en efectivo − pagos de tarjeta ± ajustes, desde la fecha. */
+  total: number
+}
+
+/** Efectivo total en la cuenta donde entran los SINPE. */
+export function calcularCuenta(movs: Movimiento[], cuenta: Cuenta): EstadoCuenta {
+  const dentro = movs.filter((m) => !cuenta.desde || m.fecha >= cuenta.desde)
+  const ventas = suma(dentro, 'venta')
+  const inversionEfectivo = suma(dentro, 'inversion_efectivo')
+  const pagosTarjeta = suma(dentro, 'pago_tarjeta')
+  const ajustes = suma(dentro, 'ajuste')
+  return {
+    saldoInicial: cuenta.saldoInicial,
+    desde: cuenta.desde,
+    ventas,
+    inversionEfectivo,
+    pagosTarjeta,
+    ajustes,
+    total: cuenta.saldoInicial + ventas - inversionEfectivo - pagosTarjeta + ajustes,
   }
 }
 

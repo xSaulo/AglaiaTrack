@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Movimiento, TipoMovimiento } from '../types'
+import { esLocal, type MovimientoVista, type TipoMovimiento } from '../types'
 import { infoTipos } from '../lib/tipos'
-import { agregarLocal, borrarLocal, editarLocal } from '../lib/locales'
+import { agregar, conectado, editar, eliminar as eliminarMov } from '../lib/almacen'
 import { hoyTexto } from '../lib/fechas-hoy'
-import { dinero } from '../lib/formato'
 
-const props = defineProps<{ editando?: Movimiento | null }>()
+const props = defineProps<{ editando?: MovimientoVista | null }>()
 const emit = defineEmits<{ guardado: [mensaje: string] }>()
 const esEdicion = computed(() => !!props.editando)
+const enTelefono = computed(() => (props.editando ? esLocal(props.editando) : !conectado.value))
 
 const tipos: { valor: TipoMovimiento; ayuda: string }[] = [
   { valor: 'venta', ayuda: 'Lo que te pagó un cliente' },
   { valor: 'inversion_tarjeta', ayuda: 'Compra pagada con la tarjeta' },
   { valor: 'inversion_efectivo', ayuda: 'Compra pagada con las ganancias' },
   { valor: 'pago_tarjeta', ayuda: 'Pagaste la tarjeta con las ganancias' },
+  { valor: 'pendiente', ayuda: 'Lo que un cliente te debe todavía; no suma a ventas hasta que paga' },
+  { valor: 'ajuste', ayuda: 'Cuadra el efectivo en cuenta con el banco; usa negativo para restar' },
 ]
 
 const tipo = ref<TipoMovimiento>(props.editando?.tipo ?? 'venta')
@@ -22,8 +24,19 @@ const monto = ref<number | null>(props.editando?.monto ?? null)
 const fecha = ref(props.editando?.fecha ?? hoyTexto())
 const descripcion = ref(props.editando?.descripcion ?? '')
 const confirmandoBorrar = ref(false)
-const mensaje = ref('')
+const guardando = ref(false)
 const error = ref('')
+
+const ayuda = computed(() => {
+  if (esEdicion.value) {
+    return enTelefono.value
+      ? 'Corrige lo que necesites. Sigue guardado solo en este teléfono.'
+      : 'Corrige lo que necesites. El cambio se guarda en el sitio.'
+  }
+  return enTelefono.value
+    ? 'Se guarda solo en este teléfono hasta que me lo pases por el chat.'
+    : 'Se guarda directo en el sitio.'
+})
 
 const placeholder = computed(() => {
   switch (tipo.value) {
@@ -31,17 +44,20 @@ const placeholder = computed(() => {
       return 'Ej.: 2 lip tint a clienta'
     case 'pago_tarjeta':
       return 'Ej.: pago del corte de diciembre'
+    case 'pendiente':
+      return 'Ej.: Karla, 2 polvos (debe)'
+    case 'ajuste':
+      return 'Ej.: cuadre con el saldo del banco'
     default:
       return 'Qué se compró o para qué se usó'
   }
 })
 
-function enviar() {
+async function enviar() {
   error.value = ''
-  mensaje.value = ''
   const valor = Number(monto.value)
-  if (!valor || valor <= 0) {
-    error.value = 'Escribe un monto mayor que cero.'
+  if (tipo.value === 'ajuste' ? !valor : !valor || valor <= 0) {
+    error.value = tipo.value === 'ajuste' ? 'Escribe el monto del ajuste (negativo para restar).' : 'Escribe un monto mayor que cero.'
     return
   }
   if (!fecha.value) {
@@ -52,35 +68,38 @@ function enviar() {
     error.value = 'Escribe una descripción.'
     return
   }
-  const datos = {
-    fecha: fecha.value,
-    tipo: tipo.value,
-    monto: valor,
-    descripcion: descripcion.value.trim(),
+  const datos = { fecha: fecha.value, tipo: tipo.value, monto: valor, descripcion: descripcion.value.trim() }
+  guardando.value = true
+  try {
+    const mensaje = props.editando ? await editar(props.editando, datos) : await agregar(datos)
+    emit('guardado', `${mensaje} ${infoTipos[datos.tipo].etiqueta}.`)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo guardar.'
+  } finally {
+    guardando.value = false
   }
-  const guardado = props.editando ? editarLocal(props.editando.id, datos) : agregarLocal(datos)
-  const accion = props.editando ? 'Cambios guardados' : 'Guardado en este teléfono'
-  mensaje.value = guardado
-    ? `${accion}: ${infoTipos[tipo.value].etiqueta}, ${dinero(valor)}.`
-    : 'Se aplicó, pero este navegador no deja guardarlo: se perderá al cerrar la página.'
-  monto.value = null
-  descripcion.value = ''
-  emit('guardado', mensaje.value)
 }
 
-function eliminar() {
+async function eliminar() {
   if (!props.editando) return
-  borrarLocal(props.editando.id)
-  emit('guardado', `Movimiento eliminado: ${props.editando.descripcion}.`)
+  guardando.value = true
+  error.value = ''
+  try {
+    emit('guardado', await eliminarMov(props.editando))
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo eliminar.'
+    confirmandoBorrar.value = false
+  } finally {
+    guardando.value = false
+  }
 }
 </script>
 
 <template>
   <section class="formulario">
     <h2>{{ esEdicion ? 'Editar movimiento' : 'Registrar movimiento' }}</h2>
-    <p class="ayuda">
-      {{ esEdicion ? 'Corrige lo que necesites. Sigue guardado solo en este teléfono.' : 'Se guarda solo en este teléfono hasta que me lo pases por el chat.' }}
-    </p>
+    <p class="ayuda">{{ ayuda }}</p>
+    <p v-if="editando?.editado" class="editado">Última edición: {{ new Date(editando.editado).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' }) }}</p>
 
     <form @submit.prevent="enviar">
       <fieldset class="tipos">
@@ -95,7 +114,7 @@ function eliminar() {
       <div class="fila">
         <label class="campo">
           <span>Monto</span>
-          <input id="mov-monto" v-model.number="monto" type="number" inputmode="decimal" min="0" step="any" placeholder="0" />
+          <input id="mov-monto" v-model.number="monto" type="number" :inputmode="tipo === 'ajuste' ? 'text' : 'decimal'" :min="tipo === 'ajuste' ? undefined : 0" step="any" placeholder="0" />
         </label>
         <label class="campo">
           <span>Fecha</span>
@@ -109,18 +128,19 @@ function eliminar() {
       </label>
 
       <p v-if="error" class="aviso aviso--error">{{ error }}</p>
-      <p v-if="mensaje" class="aviso">{{ mensaje }}</p>
 
-      <button type="submit" class="boton">{{ esEdicion ? 'Guardar cambios' : 'Guardar movimiento' }}</button>
+      <button type="submit" class="boton" :disabled="guardando">
+        {{ guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Guardar movimiento' }}
+      </button>
 
       <div v-if="esEdicion" class="borrar">
         <button v-if="!confirmandoBorrar" type="button" class="borrar__enlace" @click="confirmandoBorrar = true">
           Eliminar este movimiento
         </button>
         <div v-else class="borrar__confirmar">
-          <p>¿Eliminar este movimiento del teléfono?</p>
+          <p>{{ enTelefono ? '¿Eliminar este movimiento del teléfono?' : '¿Eliminar este movimiento del sitio?' }}</p>
           <div class="borrar__acciones">
-            <button type="button" class="borrar__si" @click="eliminar">Sí, eliminar</button>
+            <button type="button" class="borrar__si" :disabled="guardando" @click="eliminar">Sí, eliminar</button>
             <button type="button" class="borrar__no" @click="confirmandoBorrar = false">Cancelar</button>
           </div>
         </div>
@@ -174,6 +194,10 @@ legend {
   background: var(--color-superficie);
   cursor: pointer;
   min-height: 44px;
+}
+
+.tipo:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .tipo input {
@@ -251,6 +275,17 @@ legend {
   color: var(--aglaia-crema);
   cursor: pointer;
   box-shadow: inset 0 0 0 1px rgba(217, 185, 126, 0.5);
+}
+
+.boton:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.editado {
+  margin: -0.6rem 0 1rem;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
 }
 
 .boton:focus-visible {
