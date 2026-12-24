@@ -1,10 +1,40 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import type { Totales } from '../lib/calculos'
+import type { MovimientoVista } from '../types'
 import { dinero } from '../lib/formato'
 import { config } from '../config'
 import logoUrl from '../assets/logo.png'
 
-defineProps<{ totales: Totales; demo?: boolean }>()
+const props = defineProps<{ totales: Totales; movimientos: MovimientoVista[]; demo?: boolean }>()
+
+// Ventas por mes: la tarjeta muestra el mes actual y se puede ir a meses anteriores.
+const ahora = new Date()
+const mesActual = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`
+const mesVisto = ref(mesActual)
+
+const primerMes = computed(() => {
+  const meses = props.movimientos.filter((m) => m.tipo === 'venta').map((m) => m.fecha.slice(0, 7))
+  return meses.length ? meses.reduce((a, b) => (a < b ? a : b)) : mesActual
+})
+
+function moverMes(mes: string, pasos: number): string {
+  const [a, m] = mes.split('-').map(Number)
+  const d = new Date(a, m - 1 + pasos, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+const ventasMes = computed(() =>
+  props.movimientos.filter((m) => m.tipo === 'venta' && m.fecha.startsWith(mesVisto.value)).reduce((t, m) => t + m.monto, 0),
+)
+
+const fmtMes = new Intl.DateTimeFormat('es-CR', { month: 'short', year: 'numeric' })
+const nombreMes = computed(() => {
+  const [a, m] = mesVisto.value.split('-').map(Number)
+  return fmtMes.format(new Date(a, m - 1, 1)).replace('.', '').replace(' de ', ' ')
+})
+const puedeAtras = computed(() => mesVisto.value > primerMes.value)
+const puedeAdelante = computed(() => mesVisto.value < mesActual)
 
 // Arcos de fondo, como en el logo de AGLAIA: [x, alto del arco, opacidad]
 const arcos: [number, number, number][] = [
@@ -58,10 +88,28 @@ function arco(x: number, alto: number): string {
           <p class="stat__etiqueta">Disponible de ventas</p>
           <p class="stat__monto num">{{ dinero(totales.gananciasActuales) }}</p>
         </div>
-        <div class="stat">
-          <span class="stat__punto stat__punto--venta"></span>
-          <p class="stat__etiqueta">Ventas</p>
-          <p class="stat__monto num">{{ dinero(totales.ventas) }}</p>
+        <div class="stat stat--mes">
+          <div class="stat__mes">
+            <span class="stat__punto stat__punto--venta"></span>
+            <div class="flechas">
+              <button
+                type="button"
+                class="flecha"
+                :disabled="!puedeAtras"
+                aria-label="Mes anterior"
+                @click="mesVisto = moverMes(mesVisto, -1)"
+              >‹</button>
+              <button
+                type="button"
+                class="flecha"
+                :disabled="!puedeAdelante"
+                aria-label="Mes siguiente"
+                @click="mesVisto = moverMes(mesVisto, 1)"
+              >›</button>
+            </div>
+          </div>
+          <p class="stat__etiqueta">Ventas · {{ nombreMes }}</p>
+          <p class="stat__monto num">{{ dinero(ventasMes) }}</p>
         </div>
         <div class="stat">
           <span class="stat__punto stat__punto--efectivo"></span>
@@ -229,6 +277,39 @@ function arco(x: number, alto: number): string {
   height: 8px;
   border-radius: 50%;
   margin-bottom: 0.45rem;
+}
+
+.stat__mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -0.35rem -0.35rem 0.1rem 0;
+}
+
+.stat__mes .stat__punto {
+  margin-bottom: 0;
+}
+
+.flechas {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.flecha {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 185, 126, 0.45);
+  background: transparent;
+  color: var(--aglaia-dorado);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flecha:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .stat__punto--disponible {

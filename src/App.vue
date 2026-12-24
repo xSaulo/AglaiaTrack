@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <HeroResumen :totales="totales" :demo="demo" />
+  <HeroResumen :totales="totales" :movimientos="todos" :demo="demo" />
   <main class="contenedor principal">
     <CuentaEfectivo :estado="cuenta" @aviso="mostrarAviso" />
     <TarjetaWink :totales="totales" :ciclo="ciclo" />
