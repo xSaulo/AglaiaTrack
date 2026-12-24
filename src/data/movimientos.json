@@ -10,6 +10,8 @@
     {"id":"2026-12-19-03","fecha":"2026-12-19","tipo":"inversion_efectivo","monto":40500,"descripcion":"Inversion de compra maquillaje y entre otros."},
     {"id":"2026-12-20-01","fecha":"2026-12-20","tipo":"venta","monto":21000,"descripcion":"2 body, 1 crema y una cremita de bebe"},
     {"id":"2026-12-23-01","fecha":"2026-12-23","tipo":"venta","monto":7000,"descripcion":"ericka"},
-    {"id":"2026-12-23-02","fecha":"2026-12-23","tipo":"venta","monto":8000,"descripcion":"Andreina"}
+    {"id":"2026-12-23-02","fecha":"2026-12-23","tipo":"venta","monto":8000,"descripcion":"Andreina"},
+    {"id":"2026-12-23-03","fecha":"2026-12-23","tipo":"pendiente","monto":10000,"descripcion":"Kaleth Cerave, crema facial dia y noche"},
+    {"id":"2026-12-23-04","fecha":"2026-12-23","tipo":"pendiente","monto":7000,"descripcion":"Priscilla mascara de pestañas y encrespador"}
   ]
 }
