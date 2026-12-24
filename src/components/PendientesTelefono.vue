@@ -39,8 +39,8 @@ function borrarTodo() {
 
     <template v-if="porSubir.length">
       <p class="texto">
-        {{ porSubir.length }} {{ porSubir.length === 1 ? 'movimiento está' : 'movimientos están' }} guardados solo aquí.
-        Cópialos y pégamelos en el chat para subirlos al sitio.
+        {{ porSubir.length === 1 ? '1 movimiento está guardado solo aquí. Cópialo y pégamelo' : `${porSubir.length} movimientos están guardados solo aquí. Cópialos y pégamelos` }}
+        en el chat para subirlos al sitio. Con Editar, en la lista, los corriges o eliminas.
       </p>
       <div class="acciones">
         <button type="button" class="boton" @click="copiar">{{ copiado ? 'Copiado' : 'Copiar para enviar' }}</button>
