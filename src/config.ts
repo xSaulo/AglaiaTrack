@@ -11,6 +11,10 @@ export const config = {
     decimales: 0,
   },
 
+  // Muestra en "Efectivo total en cuenta" el saldo inicial y "Cuadrar con el banco".
+  // Está apagado: la cuenta se calcula solo con los movimientos. Poner true para volver a usarlo.
+  mostrarAjustesCuenta: false,
+
   // Tarjeta de crédito usada para invertir.
   tarjeta: {
     nombre: 'Wink',

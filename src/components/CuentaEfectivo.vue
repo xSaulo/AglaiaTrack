@@ -5,6 +5,7 @@ import { agregar, conectado, guardarCuenta } from '../lib/almacen'
 import { dinero } from '../lib/formato'
 import { fechaLarga, parseFecha } from '../lib/fechas'
 import { hoyTexto } from '../lib/fechas-hoy'
+import { config } from '../config'
 
 const props = defineProps<{ estado: EstadoCuenta }>()
 const emit = defineEmits<{ aviso: [texto: string] }>()
@@ -92,7 +93,7 @@ async function cuadrar() {
     </div>
 
     <ul class="desglose">
-      <li>
+      <li v-if="config.mostrarAjustesCuenta || estado.saldoInicial !== 0">
         <span>Saldo inicial{{ estado.desde ? ` (${fechaLarga(parseFecha(estado.desde))})` : '' }}</span>
         <span class="num">{{ dinero(estado.saldoInicial) }}</span>
       </li>
@@ -102,11 +103,11 @@ async function cuadrar() {
       <li v-if="estado.ajustes !== 0"><span>± Ajustes</span><span class="num">{{ dinero(estado.ajustes) }}</span></li>
     </ul>
 
-    <p v-if="estado.saldoInicial === 0" class="nota">
+    <p v-if="config.mostrarAjustesCuenta && estado.saldoInicial === 0" class="nota">
       Pon el saldo que tenía la cuenta en una fecha, y desde ahí se suman tus movimientos.
     </p>
 
-    <div class="acciones">
+    <div v-if="config.mostrarAjustesCuenta" class="acciones">
       <button type="button" class="boton" :class="{ activo: panel === 'saldo' }" @click="abrirSaldo">Saldo inicial</button>
       <button type="button" class="boton" :class="{ activo: panel === 'cuadrar' }" @click="abrirCuadrar">Cuadrar con el banco</button>
     </div>

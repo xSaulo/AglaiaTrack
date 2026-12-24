@@ -1,5 +1,5 @@
 {
-  "cuenta": {"saldoInicial":48500,"desde":"2026-12-24"},
+  "cuenta": {"saldoInicial":0,"desde":null},
   "movimientos": [
     {"id":"2026-12-13-01","fecha":"2026-12-13","tipo":"inversion_tarjeta","monto":15600,"descripcion":"10 PRODUCTOS"},
     {"id":"2026-12-14-01","fecha":"2026-12-14","tipo":"venta","monto":7000,"descripcion":"abono de otro polvo"},
@@ -12,6 +12,7 @@
     {"id":"2026-12-23-01","fecha":"2026-12-23","tipo":"venta","monto":7000,"descripcion":"ericka"},
     {"id":"2026-12-23-02","fecha":"2026-12-23","tipo":"venta","monto":8000,"descripcion":"Andreina"},
     {"id":"2026-12-23-03","fecha":"2026-12-23","tipo":"pendiente","monto":10000,"descripcion":"Kaleth Cerave, crema facial dia y noche"},
-    {"id":"2026-12-23-04","fecha":"2026-12-23","tipo":"pendiente","monto":7000,"descripcion":"Priscilla mascara de pestañas y encrespador"}
+    {"id":"2026-12-23-04","fecha":"2026-12-23","tipo":"pendiente","monto":7000,"descripcion":"Priscilla mascara de pestañas y encrespador"},
+    {"id":"2026-12-24-01","fecha":"2026-12-24","tipo":"venta","monto":12500,"descripcion":"maquillaje"}
   ]
 }
