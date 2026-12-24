@@ -92,8 +92,8 @@ async function cuadrar() {
       </span>
     </div>
 
-    <ul class="desglose">
-      <li v-if="config.mostrarAjustesCuenta || estado.saldoInicial !== 0">
+    <ul v-if="config.mostrarAjustesCuenta" class="desglose">
+      <li>
         <span>Saldo inicial{{ estado.desde ? ` (${fechaLarga(parseFecha(estado.desde))})` : '' }}</span>
         <span class="num">{{ dinero(estado.saldoInicial) }}</span>
       </li>
