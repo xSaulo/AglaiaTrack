@@ -41,6 +41,6 @@ export function calcularTotales(movs: Movimiento[]): Totales {
 }
 
 /** Movimientos ordenados del más reciente al más antiguo. */
-export function ordenar(movs: Movimiento[]): Movimiento[] {
+export function ordenar<T extends Movimiento>(movs: T[]): T[] {
   return [...movs].sort((a, b) => (a.fecha === b.fecha ? b.id.localeCompare(a.id) : b.fecha.localeCompare(a.fecha)))
 }

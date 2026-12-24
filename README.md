@@ -11,6 +11,10 @@ Control de ingresos, inversiones y ganancias de **AGLAIA**. Solo frontend, sin b
 1. Agregar un objeto al arreglo `movimientos` de `src/data/movimientos.json`.
 2. Commit y push a `main`. El sitio se actualiza solo en uno o dos minutos.
 
+### Desde el formulario del sitio
+
+El formulario guarda en el navegador de ese teléfono (localStorage), no en el repo. Esos movimientos se ven marcados como "Solo en este teléfono" y se suman a los totales de ese teléfono. Con "Copiar para enviar" se copian en JSON; se pegan en el chat, se agregan a `movimientos.json` (con su `id`) y se hace push. Cuando el sitio ya los tiene, el teléfono los reconoce (misma fecha, tipo, monto y descripción), deja de contarlos dos veces y ofrece quitarlos.
+
 ### Formato
 
 ```json
@@ -65,11 +69,12 @@ La calculadora de pago del sitio solo simula; no guarda nada.
 ## Estructura
 
 ```
-public/               logo y archivos estáticos
-src/config.ts         marca, logo, moneda y días de corte y pago de la tarjeta
+public/               ícono de la pestaña
+src/assets/           logo
+src/config.ts         marca, moneda y días de corte y pago de la tarjeta
 src/data/             movimientos.json (los datos)
 src/types.ts          tipos de movimiento
-src/lib/              cálculos de totales, ciclo de la tarjeta, fechas y formato de dinero
+src/lib/              cálculos de totales, ciclo de la tarjeta, movimientos del teléfono, fechas y formato
 src/components/       componentes Vue
 src/styles/           theme.css (paleta de AGLAIA) y base.css
 ```
@@ -78,7 +83,7 @@ src/styles/           theme.css (paleta de AGLAIA) y base.css
 
 - **Moneda:** `src/config.ts` → `moneda` (`CRC` colones o `USD` dólares).
 - **Colores:** variables CSS en `src/styles/theme.css`; cambiarlas ahí cambia todo el sitio.
-- **Logo:** archivo en `public/` y su nombre en `src/config.ts` → `logo`.
+- **Logo:** `src/assets/logo.svg` (para PNG, cambiar el import en `src/components/AppHeader.vue`); ícono de la pestaña en `public/favicon.svg`.
 
 ## Desarrollo local
 

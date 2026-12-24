@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Movimiento, TipoMovimiento } from '../types'
+import { esLocal, type MovimientoVista, type TipoMovimiento } from '../types'
+import { borrarLocal } from '../lib/locales'
 import { infoTipos } from '../lib/tipos'
 import { dinero } from '../lib/formato'
 import { fechaLarga, parseFecha } from '../lib/fechas'
 
-const props = defineProps<{ movimientos: Movimiento[] }>()
+const props = defineProps<{ movimientos: MovimientoVista[] }>()
 
 type Filtro = 'todos' | TipoMovimiento
 const filtro = ref<Filtro>('todos')
@@ -17,6 +18,8 @@ const opciones: { valor: Filtro; texto: string }[] = [
   { valor: 'inversion_efectivo', texto: infoTipos.inversion_efectivo.corta },
   { valor: 'pago_tarjeta', texto: infoTipos.pago_tarjeta.corta },
 ]
+
+const confirmar = ref<string | null>(null)
 
 const visibles = computed(() =>
   filtro.value === 'todos' ? props.movimientos : props.movimientos.filter((m) => m.tipo === filtro.value),
@@ -44,10 +47,23 @@ const visibles = computed(() =>
     <p v-if="visibles.length === 0" class="vacio">Todavía no hay movimientos aquí.</p>
 
     <ul v-else>
-      <li v-for="m in visibles" :key="m.id" class="mov" :class="`mov--${infoTipos[m.tipo].clase}`">
+      <li
+        v-for="m in visibles"
+        :key="m.id"
+        class="mov"
+        :class="[`mov--${infoTipos[m.tipo].clase}`, { 'mov--local': esLocal(m) }]"
+      >
         <div class="mov__info">
           <p class="mov__descripcion">{{ m.descripcion }}</p>
           <p class="mov__meta">{{ infoTipos[m.tipo].etiqueta }} · {{ fechaLarga(parseFecha(m.fecha)) }}</p>
+          <p v-if="esLocal(m)" class="mov__local">
+            Solo en este teléfono
+            <template v-if="confirmar === m.id">
+              · <button type="button" class="mini mini--peligro" @click="borrarLocal(m.id)">Borrar</button>
+              <button type="button" class="mini" @click="confirmar = null">Cancelar</button>
+            </template>
+            <button v-else type="button" class="mini" @click="confirmar = m.id">Quitar</button>
+          </p>
         </div>
         <p class="mov__monto">{{ infoTipos[m.tipo].signo }} {{ dinero(m.monto) }}</p>
       </li>
@@ -146,6 +162,39 @@ ul {
   margin: 0.15rem 0 0;
   font-size: 0.78rem;
   color: var(--color-texto-suave);
+}
+
+.mov--local {
+  background: linear-gradient(90deg, rgba(216, 178, 110, 0.14), transparent 70%);
+}
+
+.mov__local {
+  margin: 0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8a6a2c;
+}
+
+.mini {
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.mini--peligro {
+  background: var(--color-negativo);
+  border-color: var(--color-negativo);
+  color: #fff;
 }
 
 .mov__monto {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { config } from '../config'
-
-const logoUrl = `${import.meta.env.BASE_URL}${config.logo}`
+import logoUrl from '../assets/logo.svg'
 </script>
 
 <template>
@@ -21,30 +20,30 @@ const logoUrl = `${import.meta.env.BASE_URL}${config.logo}`
   background: var(--color-primario);
   color: var(--color-fondo);
   border-bottom: 3px solid var(--color-acento);
-  padding: 1.25rem 0;
+  padding: 1rem 0;
 }
 
 .header__fila {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .header__logo {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
 .header__marca {
-  font-size: 2rem;
+  font-size: 1.8rem;
   letter-spacing: 0.2em;
   line-height: 1;
 }
 
 .header__titulo {
-  margin: 0.25rem 0 0;
-  font-size: 0.9rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
   color: var(--color-acento);
   letter-spacing: 0.05em;
 }

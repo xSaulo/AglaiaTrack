@@ -18,3 +18,16 @@ export interface Movimiento {
 export interface DatosMovimientos {
   movimientos: Movimiento[]
 }
+
+/** Movimiento guardado solo en el navegador de este teléfono. */
+export interface MovimientoLocal extends Movimiento {
+  local: true
+  /** true cuando ya existe el mismo movimiento en movimientos.json. */
+  subido: boolean
+}
+
+export type MovimientoVista = Movimiento | MovimientoLocal
+
+export function esLocal(m: MovimientoVista): m is MovimientoLocal {
+  return 'local' in m && m.local === true
+}

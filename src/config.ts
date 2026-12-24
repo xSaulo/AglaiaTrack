@@ -1,9 +1,8 @@
 // Configuración general del sitio. Cambia aquí y se aplica en todo el sitio.
+// El logo está en src/assets/logo.svg (y el ícono de la pestaña en public/favicon.svg).
 export const config = {
   marca: 'AGLAIA',
   titulo: 'Control de ingresos',
-  // Archivo del logo dentro de /public. Cambia a 'logo.png' cuando se suba el logo real.
-  logo: 'logo.svg',
 
   // Moneda en que se muestran los montos (CRC = colones, USD = dólares).
   moneda: {
